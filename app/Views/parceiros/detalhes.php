@@ -92,7 +92,7 @@
                         <div class="offer-card">
                             <div class="offer-card-media">
                                 <a href="<?= $oferta->getUrl($cidadeAtual['cid_url'] ?? 'piracicaba') ?>">
-                                    <img src="<?= $oferta->getImagemUrl() ?>" alt="<?= esc($oferta->pro_titulo) ?>" loading="lazy">
+                                    <img src="<?= $oferta->getImagemUrl() ?>" alt="<?= esc($oferta->pro_titulo) ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= base_url('assets/images/sem_foto.gif') ?>';">
                                 </a>
                                 <?php if ($oferta->getPercentualDesconto() > 0): ?>
                                     <span class="offer-badge-discount">-<?= $oferta->getPercentualDesconto() ?>% OFF</span>

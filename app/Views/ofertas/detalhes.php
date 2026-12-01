@@ -348,17 +348,22 @@
         </div>
     </div>
 
-    <!-- OFERTAS RELACIONADAS -->
+    <!-- MAIS OFERTAS DO MESMO PARCEIRO -->
     <?php if (!empty($relacionadas)): ?>
     <div class="mt-5">
-        <h3 class="section-title mb-4">Ofertas que você também pode gostar</h3>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+            <h3 class="section-title mb-0">Mais ofertas de <?= esc($oferta->par_nome ?? 'deste parceiro') ?></h3>
+            <a href="<?= base_url(($cidadeAtual['cid_url'] ?? 'piracicaba') . '/parceiro/' . ($parceiro ? $parceiro->getSlug() : $oferta->pro_parceiro)) ?>" class="btn btn-outline-danger btn-sm rounded-pill fw-semibold px-3">
+                Ver todas as ofertas <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
             <?php foreach ($relacionadas as $rel): ?>
             <div class="col">
                 <div class="offer-card">
                     <div class="offer-card-media">
                         <a href="<?= $rel->getUrl($cidadeAtual['cid_url'] ?? 'piracicaba') ?>">
-                            <img src="<?= $rel->getImagemUrl() ?>" alt="<?= esc($rel->pro_titulo) ?>" loading="lazy">
+                            <img src="<?= $rel->getImagemUrl() ?>" alt="<?= esc($rel->pro_titulo) ?>" loading="lazy" onerror="this.onerror=null;this.src='<?= base_url('assets/images/sem_foto.gif') ?>';">
                         </a>
                     </div>
                     <div class="offer-card-body">

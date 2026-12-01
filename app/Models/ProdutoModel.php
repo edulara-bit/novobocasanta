@@ -373,17 +373,23 @@ class ProdutoModel extends Model
     }
 
     /**
-     * Retorna ofertas relacionadas da mesma categoria ou cidade
+     * Retorna até N outras ofertas exclusivamente do MESMO parceiro/cliente (nunca concorrentes)
      */
-    public function getRelacionadas(Produto $produto, int $limit = 4): array
+    public function getRelacionadas(Produto $produto, int $limit = 6): array
     {
+        $parceiroId = (int)($produto->pro_parceiro ?? 0);
+        if ($parceiroId <= 0) {
+            return [];
+        }
+
         return $this->select('tb_produtos.*, tb_parceiros.par_nome, tb_parceiros.par_whatsapp, tb_parceiros.par_telefone, tb_parceiros.par_telefone2, tb_parceiros.par_telefone3, tb_cidades.cid_url, tb_categorias.cat_url, ft.fot_imagem, ft.fot_thumb, ft.fot_parceiro')
             ->join('tb_parceiros', 'tb_produtos.pro_parceiro = tb_parceiros.par_id', 'left')
             ->join('tb_cidades', 'tb_produtos.pro_cidade = tb_cidades.cid_id', 'left')
             ->join('tb_categorias', 'tb_produtos.pro_categoria = tb_categorias.cat_id', 'left')
             ->join('tb_fotos_produtos as ft', 'tb_produtos.pro_id = ft.fot_produto AND (ft.fot_ordem = 0 OR ft.fot_ordem = 1)', 'left')
-            ->where('tb_produtos.pro_id !=', $produto->pro_id)
-            ->where('tb_produtos.pro_categoria', $produto->pro_categoria)
+            ->where('tb_produtos.pro_parceiro', $parceiroId)
+            ->where('tb_produtos.pro_id !=', (int)$produto->pro_id)
+            ->groupBy('tb_produtos.pro_id')
             ->orderBy('RAND()')
             ->limit($limit)
             ->find();

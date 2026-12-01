@@ -70,7 +70,7 @@ class Ofertas extends BaseController
 
         $parceiro = $this->parceiroModel->find($oferta->pro_parceiro);
         $fotos = $this->produtoModel->getFotosOferta((int)$oferta->pro_id, (int)$oferta->pro_parceiro);
-        $relacionadas = $this->produtoModel->getRelacionadas($oferta, 4);
+        $relacionadas = $this->produtoModel->getRelacionadas($oferta, 6);
         $categoriasPrincipais = $this->categoriaModel->getCategoriasPrincipais();
         $todasCidades = $this->cidadeModel->getCidades();
         $principaisCidades = $this->cidadeModel->getPrincipaisCidades(4);
