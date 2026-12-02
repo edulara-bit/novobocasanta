@@ -110,11 +110,8 @@
     <!-- NAVBAR EXCLUSIVA LINECASH -->
     <nav class="navbar navbar-expand-lg navbar-dark lc-navbar sticky-top py-3">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="<?= $homeLcUrl ?>">
-                <span class="lc-brand-badge">
-                    <i class="fa-solid fa-coins"></i>
-                </span>
-                <span class="fw-bolder fs-4 text-white tracking-tight">Line<span class="text-warning">Cash</span></span>
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none py-0" href="<?= $homeLcUrl ?>">
+                <img src="<?= base_url('assets/images/linecash-logo.png') ?>" alt="LineCash" style="height: 44px; width: auto; object-fit: contain;">
             </a>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#lcNavbar">
@@ -168,11 +165,8 @@
         <div class="container">
             <div class="row g-4 align-items-start">
                 <div class="col-lg-4">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <span class="lc-brand-badge" style="width: 32px; height: 32px; font-size: 1rem;">
-                            <i class="fa-solid fa-coins"></i>
-                        </span>
-                        <span class="fw-bolder fs-5 text-white">Line<span class="text-warning">Cash</span></span>
+                    <div class="mb-3">
+                        <img src="<?= base_url('assets/images/linecash-logo.png') ?>" alt="LineCash" style="height: 40px; width: auto; object-fit: contain;">
                     </div>
                     <p class="small mb-3">
                         Programa de cashback em rede e fidelização inteligente integrado nativamente ao <strong>Boca Santa Ofertas</strong> e ao <strong>Linefast</strong>.
