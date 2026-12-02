@@ -48,21 +48,44 @@ class MercadoPagoReativacaoService
         $this->campanhaModel = new ReativacaoCampanhaModel();
     }
 
-    protected function getClient(): CURLRequest
+    /**
+     * Executa chamada REST direta à API do Mercado Pago via cURL nativo
+     */
+    protected function requestMp(string $method, string $endpoint, ?array $payload = null): array
     {
-        if ($this->client === null) {
-            $this->client = Services::curlrequest([
-                'base_uri' => $this->apiUrl,
-                'timeout'  => 30,
-                'headers'  => [
-                    'Authorization' => 'Bearer ' . $this->accessToken,
-                    'Content-Type'  => 'application/json',
-                    'Accept'        => 'application/json',
-                ],
-                'http_errors' => false,
-            ]);
+        $url = rtrim($this->apiUrl, '/') . '/' . ltrim($endpoint, '/');
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST  => strtoupper($method),
+            CURLOPT_TIMEOUT        => 25,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: Bearer ' . $this->accessToken,
+                'Content-Type: application/json',
+                'Accept: application/json',
+            ],
+        ]);
+
+        if ($payload !== null) {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         }
-        return $this->client;
+
+        $rawBody  = curl_exec($ch);
+        $curlErr  = curl_error($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($rawBody === false || $curlErr !== '') {
+            throw new \RuntimeException('cURL: ' . ($curlErr ?: 'falha na conexão'));
+        }
+
+        return [
+            'status' => $httpCode,
+            'raw'    => (string)$rawBody,
+            'body'   => json_decode((string)$rawBody, true) ?: [],
+        ];
     }
 
     /**
@@ -123,12 +146,9 @@ class MercadoPagoReativacaoService
         }
 
         try {
-            $response = $this->getClient()->post('/checkout/preferences', [
-                'body' => json_encode($payload),
-            ]);
-
-            $statusCode = $response->getStatusCode();
-            $body = json_decode($response->getBody(), true);
+            $res = $this->requestMp('POST', '/checkout/preferences', $payload);
+            $statusCode = $res['status'];
+            $body = $res['body'];
 
             if (($statusCode === 200 || $statusCode === 201) && !empty($body['init_point'])) {
                 $this->campanhaModel->update($campanha['rea_id'], [
@@ -145,7 +165,7 @@ class MercadoPagoReativacaoService
                 ];
             }
 
-            log_message('error', '[MP Reativação] Erro ao criar preferência: HTTP ' . $statusCode . ' | ' . $response->getBody());
+            log_message('error', '[MP Reativação] Erro ao criar preferência: HTTP ' . $statusCode . ' | ' . $res['raw']);
             $mpMsg = $body['message'] ?? $body['error'] ?? "HTTP {$statusCode}";
             return [
                 'success' => false,
@@ -155,7 +175,7 @@ class MercadoPagoReativacaoService
             log_message('error', '[MP Reativação] Exceção: ' . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Erro de comunicação com o Mercado Pago.',
+                'message' => 'Erro de comunicação com o Mercado Pago: ' . $e->getMessage(),
             ];
         }
     }
@@ -177,12 +197,12 @@ class MercadoPagoReativacaoService
         }
 
         try {
-            $res = $this->getClient()->get("/v1/payments/{$paymentId}");
-            if ($res->getStatusCode() !== 200) {
-                return ['status' => 'error', 'reason' => 'MP HTTP ' . $res->getStatusCode()];
+            $res = $this->requestMp('GET', "/v1/payments/{$paymentId}");
+            if ($res['status'] !== 200) {
+                return ['status' => 'error', 'reason' => 'MP HTTP ' . $res['status']];
             }
 
-            $payment = json_decode($res->getBody(), true);
+            $payment = $res['body'];
             $status  = $payment['status'] ?? '';
             $extRef  = (string)($payment['external_reference'] ?? '');
 
