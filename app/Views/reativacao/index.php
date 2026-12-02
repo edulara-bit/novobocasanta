@@ -197,6 +197,11 @@
         <!-- PLANOS DE REATIVAÇÃO -->
         <?php if (!$jaConvertido): ?>
         <div id="planos-reativacao" class="py-2">
+            <?php if (session()->getFlashdata('error')): ?>
+                <div class="alert alert-danger rounded-4 shadow-sm border-0 p-3 mb-4 text-center">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> <?= esc(session()->getFlashdata('error')) ?>
+                </div>
+            <?php endif; ?>
             <div class="text-center mb-4">
                 <span class="badge bg-danger text-white fw-bold px-3 py-2 rounded-pill mb-2">CONDIÇÃO EXCLUSIVA EX-CLIENTE</span>
                 <h2 class="fw-bolder">Escolha Seu Plano e Ative em Segundos</h2>

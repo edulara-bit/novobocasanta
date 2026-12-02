@@ -38,7 +38,12 @@ class MercadoPagoReativacaoService
 
     public function __construct()
     {
-        $this->accessToken   = (string)(getenv('MERCADOPAGO_ACCESS_TOKEN') ?: getenv('MP_ACCESS_TOKEN') ?: '');
+        $token = env('MERCADOPAGO_ACCESS_TOKEN')
+            ?: env('MP_ACCESS_TOKEN')
+            ?: getenv('MERCADOPAGO_ACCESS_TOKEN')
+            ?: getenv('MP_ACCESS_TOKEN')
+            ?: ($_ENV['MP_ACCESS_TOKEN'] ?? $_SERVER['MP_ACCESS_TOKEN'] ?? '');
+        $this->accessToken   = trim((string)$token);
         $this->parceiroModel = new ParceiroModel();
         $this->campanhaModel = new ReativacaoCampanhaModel();
     }
@@ -80,12 +85,18 @@ class MercadoPagoReativacaoService
             ];
         }
 
+        $payerEmail = filter_var((string)$parceiro->par_email, FILTER_VALIDATE_EMAIL)
+            ? (string)$parceiro->par_email
+            : "parceiro{$parId}@bocasantaofertas.com.br";
+
+        $successUrl = base_url("reativar/{$token}?mp_status=approved");
+
         $payload = [
             'items' => [
                 [
                     'id'          => $planoKey,
-                    'title'       => $plano['titulo'] . ' - ' . $parceiro->getNome(),
-                    'description' => $plano['descricao'],
+                    'title'       => mb_substr($plano['titulo'] . ' - ' . $parceiro->getNome(), 0, 250),
+                    'description' => mb_substr($plano['descricao'], 0, 250),
                     'quantity'    => 1,
                     'currency_id' => 'BRL',
                     'unit_price'  => (float)$plano['valor_total'],
@@ -93,9 +104,7 @@ class MercadoPagoReativacaoService
             ],
             'payer' => [
                 'name'  => $parceiro->getNome(),
-                'email' => filter_var((string)$parceiro->par_email, FILTER_VALIDATE_EMAIL)
-                    ? (string)$parceiro->par_email
-                    : 'comercial@bocasantaofertas.com.br',
+                'email' => $payerEmail,
             ],
             'payment_methods' => [
                 'installments' => (int)$plano['max_parcelas'],
@@ -103,12 +112,15 @@ class MercadoPagoReativacaoService
             'external_reference' => "reativacao|{$parId}|{$planoKey}|{$token}",
             'notification_url'   => base_url('api/reativacao/mp-webhook'),
             'back_urls'          => [
-                'success' => base_url("reativar/{$token}?mp_status=approved"),
+                'success' => $successUrl,
                 'pending' => base_url("reativar/{$token}?mp_status=pending"),
                 'failure' => base_url("reativar/{$token}?mp_status=failure"),
             ],
-            'auto_return'        => 'approved',
         ];
+
+        if (str_starts_with($successUrl, 'https://')) {
+            $payload['auto_return'] = 'approved';
+        }
 
         try {
             $response = $this->getClient()->post('/checkout/preferences', [
@@ -134,9 +146,10 @@ class MercadoPagoReativacaoService
             }
 
             log_message('error', '[MP Reativação] Erro ao criar preferência: HTTP ' . $statusCode . ' | ' . $response->getBody());
+            $mpMsg = $body['message'] ?? $body['error'] ?? "HTTP {$statusCode}";
             return [
                 'success' => false,
-                'message' => 'Não foi possível gerar o link de pagamento agora. Tente novamente ou fale com o Lowel no WhatsApp.',
+                'message' => "Não foi possível gerar o link de pagamento ({$mpMsg}). Tente novamente ou fale com o Lowel no WhatsApp.",
             ];
         } catch (\Throwable $e) {
             log_message('error', '[MP Reativação] Exceção: ' . $e->getMessage());
