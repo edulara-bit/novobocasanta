@@ -32,10 +32,12 @@ class Home extends BaseController
 
     public function index(string $cidadeSlug = 'piracicaba')
     {
-        // Se acessado diretamente via domínio linecash.com.br, direciona para o portal do LineCash
-        $host = (string)($this->request->getServer('HTTP_HOST') ?? '');
+        // Se acessado diretamente via domínio linecash.com.br, renderiza diretamente o portal oficial do LineCash na raiz /
+        $host = strtolower((string)($this->request->getServer('HTTP_HOST') ?? ''));
         if (str_contains($host, 'linecash')) {
-            return redirect()->to(base_url('linecash'));
+            $linecashController = new Linecash();
+            $linecashController->initController($this->request, $this->response, $this->logger);
+            return $linecashController->index();
         }
 
         $cidade = $this->cidadeModel->getBySlug($cidadeSlug);

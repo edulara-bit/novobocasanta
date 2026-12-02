@@ -1,4 +1,4 @@
-<?= $this->extend('layouts/main') ?>
+<?= $this->extend(!empty($isLinecashDomain) ? 'layouts/linecash' : 'layouts/main') ?>
 
 <?= $this->section('content') ?>
 <div class="container py-4">

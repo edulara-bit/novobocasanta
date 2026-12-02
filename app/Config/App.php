@@ -29,7 +29,31 @@ class App extends BaseConfig
      *
      * @var list<string>
      */
-    public array $allowedHostnames = [];
+    public array $allowedHostnames = [
+        'bocasantaofertas.com.br',
+        'www.bocasantaofertas.com.br',
+        'linecash.com.br',
+        'www.linecash.com.br',
+        'cidadepremium.com.br',
+    ];
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host !== '' && (
+            str_contains($host, 'linecash.com.br') ||
+            str_contains($host, 'bocasantaofertas.com.br') ||
+            str_contains($host, 'cidadepremium.com.br')
+        )) {
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+                || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+            $scheme = $isHttps ? 'https' : 'http';
+            $this->baseURL = "{$scheme}://{$host}/";
+        }
+    }
 
     /**
      * --------------------------------------------------------------------------

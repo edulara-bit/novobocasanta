@@ -206,6 +206,8 @@ $routes->group('admin', static function ($routes) {
 $routes->get('linecash', 'Linecash::index');
 $routes->post('linecash/consultar', 'Linecash::consultar');
 $routes->get('linecash/sair', 'Linecash::sair');
+$routes->post('linecash/lojista-login', 'Linecash::lojistaLogin');
+$routes->get('linecash/lojista-sair', 'Linecash::lojistaSair');
 $routes->get('linecash/lojas', 'Linecash::lojas');
 $routes->get('linecash/cadastro', 'Linecash::cadastro');
 $routes->post('linecash/cadastrar', 'Linecash::cadastrarCliente');
