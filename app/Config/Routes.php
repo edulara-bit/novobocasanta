@@ -182,6 +182,10 @@ $routes->group('admin', static function ($routes) {
     $routes->get('linefast/sync/(:num)', 'Admin\Linefast::sync/$1');
     $routes->get('linefast/toggle-test/(:num)', 'Admin\Linefast::toggleTest/$1');
 
+    // Campanha de Reativação (Ex-Clientes)
+    $routes->get('reativacao', 'Admin\Reativacao::index');
+    $routes->post('reativacao/preparar', 'Admin\Reativacao::prepararBase');
+
     // LineCash
     $routes->get('linecash', 'Admin\Linecash::index');
     $routes->get('linecash/depositos', 'Admin\Linecash::depositos');
@@ -211,6 +215,15 @@ $routes->get('linecash/lojista-sair', 'Linecash::lojistaSair');
 $routes->get('linecash/lojas', 'Linecash::lojas');
 $routes->get('linecash/cadastro', 'Linecash::cadastro');
 $routes->post('linecash/cadastrar', 'Linecash::cadastrarCliente');
+
+// CAMPANHA DE REATIVAÇÃO (PÁGINA PERSONALIZADA + API N8N + WEBHOOK MERCADO PAGO)
+$routes->get('reativar/(:segment)', 'Reativacao::index/$1');
+$routes->post('reativar/(:segment)/checkout', 'Reativacao::iniciarCheckout/$1');
+$routes->get('api/reativacao/lote', 'Api\ReativacaoApi::lote');
+$routes->post('api/reativacao/marcar-status', 'Api\ReativacaoApi::marcarStatus');
+$routes->get('api/reativacao/contexto-ia', 'Api\ReativacaoApi::contextoIa');
+$routes->get('api/reativacao/followup', 'Api\ReativacaoApi::followup');
+$routes->match(['get', 'post'], 'api/reativacao/mp-webhook', 'Api\ReativacaoApi::mpWebhook');
 
 // ROTAS DINÂMICAS DO PORTAL POR CIDADE & COMPATIBILIDADE LEGADA
 $routes->get('(:segment)/busca', 'Ofertas::busca/$1');

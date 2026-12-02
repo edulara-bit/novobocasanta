@@ -95,6 +95,12 @@
                             <p>Integração Linefast</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="<?= base_url('admin/reativacao') ?>" class="nav-link <?= str_contains(uri_string(), 'admin/reativacao') ? 'active' : '' ?>">
+                            <i class="nav-icon fas fa-rocket text-danger"></i>
+                            <p>Campanha Reativação</p>
+                        </a>
+                    </li>
                     <li class="nav-item <?= str_contains(uri_string(), 'admin/linecash') ? 'menu-open' : '' ?>">
                         <a href="<?= base_url('admin/linecash') ?>" class="nav-link <?= str_contains(uri_string(), 'admin/linecash') ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-coins text-warning"></i>

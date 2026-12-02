@@ -281,6 +281,38 @@ class UpdateSchema extends BaseCommand
             CLI::write("  ! Limpeza de mocks: " . $e->getMessage(), 'yellow');
         }
 
+        // 7. TABELA DE CAMPANHA DE REATIVAÇÃO
+        CLI::write("\n[7/7] Verificando tb_reativacao_campanha...", 'cyan');
+        $db->query("CREATE TABLE IF NOT EXISTS `tb_reativacao_campanha` (
+            `rea_id` INT(11) NOT NULL AUTO_INCREMENT,
+            `rea_parceiro_id` INT(11) NOT NULL,
+            `rea_token` VARCHAR(64) NOT NULL,
+            `rea_whatsapp` VARCHAR(20) DEFAULT NULL,
+            `rea_onda` TINYINT(1) DEFAULT 3,
+            `rea_total_ofertas` INT(11) DEFAULT 0,
+            `rea_total_visitas` INT(11) DEFAULT 0,
+            `rea_oferta_campea_id` INT(11) DEFAULT NULL,
+            `rea_oferta_campea_titulo` VARCHAR(255) DEFAULT NULL,
+            `rea_oferta_campea_visitas` INT(11) DEFAULT 0,
+            `rea_status` ENUM('pendente','enviado_1','abriu_pagina','respondeu_wa','iniciou_checkout','convertido','optout') DEFAULT 'pendente',
+            `rea_plano_escolhido` VARCHAR(60) DEFAULT NULL,
+            `rea_valor_pago` DECIMAL(10,2) DEFAULT NULL,
+            `rea_mp_preference_id` VARCHAR(120) DEFAULT NULL,
+            `rea_mp_payment_id` VARCHAR(120) DEFAULT NULL,
+            `rea_enviado_em` DATETIME DEFAULT NULL,
+            `rea_abriu_em` DATETIME DEFAULT NULL,
+            `rea_ultimo_contato_em` DATETIME DEFAULT NULL,
+            `rea_convertido_em` DATETIME DEFAULT NULL,
+            `rea_criado_em` DATETIME DEFAULT CURRENT_TIMESTAMP,
+            `rea_atualizado_em` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (`rea_id`),
+            UNIQUE KEY `uk_rea_parceiro` (`rea_parceiro_id`),
+            UNIQUE KEY `uk_rea_token` (`rea_token`),
+            KEY `idx_rea_status` (`rea_status`),
+            KEY `idx_rea_onda` (`rea_onda`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+        CLI::write("  ✓ Tabela tb_reativacao_campanha verificada", 'green');
+
         CLI::write("\n=======================================================", 'green');
         CLI::write(" TODAS AS ATUALIZAÇÕES FORAM APLICADAS COM SUCESSO!", 'green');
         CLI::write("=======================================================\n", 'green');
