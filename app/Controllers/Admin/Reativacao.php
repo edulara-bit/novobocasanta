@@ -71,6 +71,25 @@ class Reativacao extends BaseController
         $res = $this->reativacaoService->prepararBaseCampanha();
 
         return redirect()->to(base_url('admin/reativacao'))
-            ->with('success', "Base higienizada com sucesso! {$res['total_analisado']} empresas inativas analisadas ({$res['inseridos']} novas adicionadas, {$res['atualizados']} atualizadas).");
+            ->with('success', "Base higienizada com sucesso! {$res['total_analisado']} empresas de tb_parceiros analisadas ({$res['inseridos']} novas adicionadas, {$res['atualizados']} atualizadas).");
+    }
+
+    /**
+     * Marca ou desmarca uma empresa como Não Disparar / Já Pagante (optout)
+     */
+    public function toggleOptout(int $reaId)
+    {
+        if (!session()->get('admin_logged')) {
+            return redirect()->to(base_url('admin/login'));
+        }
+
+        $model = new \App\Models\ReativacaoCampanhaModel();
+        $row = $model->find($reaId);
+        if ($row) {
+            $novoStatus = $row['rea_status'] === 'optout' ? 'pendente' : 'optout';
+            $model->update($reaId, ['rea_status' => $novoStatus]);
+        }
+
+        return redirect()->back()->with('success', 'Status da empresa atualizado na campanha.');
     }
 }

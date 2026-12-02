@@ -185,6 +185,7 @@ $routes->group('admin', static function ($routes) {
     // Campanha de Reativação (Ex-Clientes)
     $routes->get('reativacao', 'Admin\Reativacao::index');
     $routes->post('reativacao/preparar', 'Admin\Reativacao::prepararBase');
+    $routes->get('reativacao/optout/(:num)', 'Admin\Reativacao::toggleOptout/$1');
 
     // LineCash
     $routes->get('linecash', 'Admin\Linecash::index');

@@ -167,9 +167,12 @@
                                 <?php endif; ?>
                             </td>
                             <td><span class="badge badge-light border"><?= esc($l['rea_status']) ?></span></td>
-                            <td>
-                                <a href="<?= base_url('reativar/' . $l['rea_token']) ?>" target="_blank" class="btn btn-xs btn-outline-primary">
-                                    <i class="fas fa-external-link-alt"></i> Abrir Relatório
+                            <td class="text-nowrap">
+                                <a href="<?= base_url('reativar/' . $l['rea_token']) ?>" target="_blank" class="btn btn-xs btn-outline-primary mr-1">
+                                    <i class="fas fa-external-link-alt"></i> Relatório
+                                </a>
+                                <a href="<?= base_url('admin/reativacao/optout/' . $l['rea_id']) ?>" class="btn btn-xs <?= $l['rea_status'] === 'optout' ? 'btn-secondary' : 'btn-outline-danger' ?>" title="Marcar/desmarcar como Não Disparar (ex: cliente já pagante)">
+                                    <?= $l['rea_status'] === 'optout' ? 'Reativar Lead' : 'Não Disparar' ?>
                                 </a>
                             </td>
                         </tr>

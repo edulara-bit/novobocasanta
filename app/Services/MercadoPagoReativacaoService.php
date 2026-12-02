@@ -38,7 +38,7 @@ class MercadoPagoReativacaoService
 
     public function __construct()
     {
-        $this->accessToken   = (string)(getenv('MERCADOPAGO_ACCESS_TOKEN') ?: '');
+        $this->accessToken   = (string)(getenv('MERCADOPAGO_ACCESS_TOKEN') ?: getenv('MP_ACCESS_TOKEN') ?: '');
         $this->parceiroModel = new ParceiroModel();
         $this->campanhaModel = new ReativacaoCampanhaModel();
     }

@@ -68,16 +68,12 @@ class ReativacaoService
         $this->ensureTableExists();
         $db = Database::connect();
 
-        // Busca todos os parceiros que NÃO estão ativos no momento
-        $parceiros = $db->table('tb_parceiros')
-            ->groupStart()
-                ->where('par_ativo', '0')
-                ->orWhere('par_ativo', 'inativo')
-                ->orWhere('par_ativo', '')
-                ->orWhere('par_ativo IS NULL', null, false)
-            ->groupEnd()
-            ->get()
-            ->getResultArray();
+        // Busca TODOS os parceiros de tb_parceiros (exceto marcados como teste)
+        $builder = $db->table('tb_parceiros');
+        if ($db->fieldExists('linefast_is_test', 'tb_parceiros')) {
+            $builder->where('(linefast_is_test = 0 OR linefast_is_test IS NULL)', null, false);
+        }
+        $parceiros = $builder->get()->getResultArray();
 
         $inseridos = 0;
         $atualizados = 0;
