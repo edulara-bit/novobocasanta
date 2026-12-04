@@ -252,13 +252,14 @@ class Parceiro extends Entity
     }
 
     /**
-     * Retorna o limite de ofertas do parceiro com base na integração Linefast:
-     * - Integrado com Linefast (Plano Super Destaque / Integração Ativa): 0 (ilimitado)
-     * - Não integrado (Planos Básico e Destaque Local): limitado a 60 ofertas
+     * Retorna o limite de ofertas do parceiro:
+     * - Integrado com Linefast OU com flag par_ofertas_ilimitadas = 1: 0 (ilimitado)
+     * - Demais casos (Planos Básico e Destaque Local): limitado a 60 ofertas
      */
     public function getLimiteOfertas(): int
     {
-        return $this->isLinefastAtivo() ? 0 : 60;
+        $ilimitadoManual = !empty($this->attributes['par_ofertas_ilimitadas']) && ((string)$this->attributes['par_ofertas_ilimitadas'] === '1' || $this->attributes['par_ofertas_ilimitadas'] === true);
+        return ($this->isLinefastAtivo() || $ilimitadoManual) ? 0 : 60;
     }
 
     /**

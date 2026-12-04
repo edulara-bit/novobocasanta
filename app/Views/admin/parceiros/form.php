@@ -155,9 +155,20 @@
                         </div>
                     </div>
 
-                    <div class="custom-control custom-switch mt-3">
-                        <input type="checkbox" name="par_ativo" class="custom-control-input" id="par_ativo" value="1" <?= (!empty($parceiro) && $parceiro->par_ativo == '1') || empty($parceiro) ? 'checked' : '' ?>>
-                        <label class="custom-control-label font-weight-bold" for="par_ativo">Parceiro Ativo no Portal</label>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" name="par_ativo" class="custom-control-input" id="par_ativo" value="1" <?= (!empty($parceiro) && $parceiro->par_ativo == '1') || empty($parceiro) ? 'checked' : '' ?>>
+                                <label class="custom-control-label font-weight-bold" for="par_ativo">Parceiro Ativo no Portal</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" name="par_ofertas_ilimitadas" class="custom-control-input" id="par_ofertas_ilimitadas" value="1" <?= (!empty($parceiro) && !empty($parceiro->par_ofertas_ilimitadas)) ? 'checked' : '' ?>>
+                                <label class="custom-control-label font-weight-bold text-success" for="par_ofertas_ilimitadas">Ofertas Ilimitadas (Exceção / Plano Antigo)</label>
+                            </div>
+                            <small class="text-muted d-block">Libera cadastro ilimitado de ofertas sem exigir integração Linefast.</small>
+                        </div>
                     </div>
                 </div>
 

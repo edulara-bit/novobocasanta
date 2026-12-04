@@ -86,11 +86,12 @@ class Parceiros extends BaseController
             'par_facebook'    => $this->request->getPost('par_facebook'),
             'par_instagram'   => $this->request->getPost('par_instagram'),
             'par_descricao'   => $this->request->getPost('par_descricao'),
-            'par_ativo'       => $this->request->getPost('par_ativo') ? '1' : '0',
-            'linefast_partner_id' => trim((string)$this->request->getPost('linefast_partner_id')),
-            'linefast_ativo'      => $this->request->getPost('linefast_ativo') ? 1 : 0,
-            'linefast_is_test'    => $this->request->getPost('linefast_is_test') ? 1 : 0,
-            'par_senha'       => md5($this->request->getPost('par_senha') ?: '123456'),
+            'par_ativo'               => $this->request->getPost('par_ativo') ? '1' : '0',
+            'par_ofertas_ilimitadas'  => $this->request->getPost('par_ofertas_ilimitadas') ? 1 : 0,
+            'linefast_partner_id'     => trim((string)$this->request->getPost('linefast_partner_id')),
+            'linefast_ativo'          => $this->request->getPost('linefast_ativo') ? 1 : 0,
+            'linefast_is_test'        => $this->request->getPost('linefast_is_test') ? 1 : 0,
+            'par_senha'               => md5($this->request->getPost('par_senha') ?: '123456'),
             'par_datacadastro'=> date('Y-m-d'),
         ];
 
@@ -170,11 +171,12 @@ class Parceiros extends BaseController
             'par_facebook'    => $this->request->getPost('par_facebook'),
             'par_instagram'   => $this->request->getPost('par_instagram'),
             'par_descricao'   => $this->request->getPost('par_descricao'),
-            'par_ativo'       => $this->request->getPost('par_ativo') ? '1' : '0',
-            'linefast_partner_id' => trim((string)$this->request->getPost('linefast_partner_id')),
-            'linefast_ativo'      => $this->request->getPost('linefast_ativo') ? 1 : 0,
-            'linefast_is_test'    => $this->request->getPost('linefast_is_test') ? 1 : 0,
-            'par_alteracao'   => date('Y-m-d'),
+            'par_ativo'               => $this->request->getPost('par_ativo') ? '1' : '0',
+            'par_ofertas_ilimitadas'  => $this->request->getPost('par_ofertas_ilimitadas') ? 1 : 0,
+            'linefast_partner_id'     => trim((string)$this->request->getPost('linefast_partner_id')),
+            'linefast_ativo'          => $this->request->getPost('linefast_ativo') ? 1 : 0,
+            'linefast_is_test'        => $this->request->getPost('linefast_is_test') ? 1 : 0,
+            'par_alteracao'           => date('Y-m-d'),
         ];
 
         if ($this->request->getPost('par_senha')) {
@@ -221,8 +223,9 @@ class Parceiros extends BaseController
     {
         $db = $this->parceiroModel->db;
         $missing = [
-            'par_instagram'       => "VARCHAR(255) DEFAULT NULL",
-            'linefast_partner_id' => "VARCHAR(100) DEFAULT NULL",
+            'par_instagram'          => "VARCHAR(255) DEFAULT NULL",
+            'par_ofertas_ilimitadas' => "TINYINT(1) NOT NULL DEFAULT 0",
+            'linefast_partner_id'    => "VARCHAR(100) DEFAULT NULL",
             'linefast_ativo'      => "TINYINT(1) DEFAULT 0",
             'linefast_is_test'    => "TINYINT(1) NOT NULL DEFAULT 0",
             'linefast_store_id'   => "VARCHAR(100) DEFAULT NULL",

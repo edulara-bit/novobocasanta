@@ -67,9 +67,10 @@ class UpdateSchema extends BaseCommand
             }
 
             $parceirosCols = [
-                'linefast_partner_id' => "VARCHAR(100) DEFAULT NULL",
-                'linefast_ativo'      => "TINYINT(1) DEFAULT 0",
-                'linefast_is_test'    => "TINYINT(1) NOT NULL DEFAULT 0",
+                'linefast_partner_id'    => "VARCHAR(100) DEFAULT NULL",
+                'linefast_ativo'         => "TINYINT(1) DEFAULT 0",
+                'linefast_is_test'       => "TINYINT(1) NOT NULL DEFAULT 0",
+                'par_ofertas_ilimitadas' => "TINYINT(1) NOT NULL DEFAULT 0",
             ];
 
             foreach ($parceirosCols as $col => $def) {

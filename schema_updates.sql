@@ -267,4 +267,9 @@ CREATE TABLE IF NOT EXISTS `tb_reativacao_campanha` (
   KEY `idx_rea_onda` (`rea_onda`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 9. EXCEÇÃO DE OFERTAS ILIMITADAS PARA PLANOS ANTIGOS (EX: SOINOX)
+ALTER TABLE `tb_parceiros` ADD `par_ofertas_ilimitadas` TINYINT(1) NOT NULL DEFAULT 0;
+UPDATE `tb_parceiros` SET `par_ofertas_ilimitadas` = 1 WHERE LOWER(`par_nome`) LIKE '%soinox%' OR LOWER(`par_apelido`) LIKE '%soinox%';
+
+
 
