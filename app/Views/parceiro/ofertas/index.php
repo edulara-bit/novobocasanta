@@ -8,7 +8,7 @@
                 <i class="fa-solid fa-tags text-danger me-2"></i> Minhas Ofertas & Produtos
                 <?php if ($parceiro->hasOfertasIlimitadas()): ?>
                     <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 ms-2">
-                        <i class="fa-solid fa-bolt me-1"></i> <?= (int)($totalOfertas ?? count($ofertas)) ?> ofertas (Ilimitadas - Linefast)
+                        <i class="fa-solid fa-infinity me-1"></i> <?= (int)($totalOfertas ?? count($ofertas)) ?> ofertas (Ilimitadas<?= $parceiro->isLinefastAtivo() ? ' - Linefast' : '' ?>)
                     </span>
                 <?php else: ?>
                     <span class="badge bg-light text-secondary border fs-6 ms-2">

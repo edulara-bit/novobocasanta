@@ -258,8 +258,10 @@ class Parceiro extends Entity
      */
     public function getLimiteOfertas(): int
     {
+        $parId = (int)($this->attributes['par_id'] ?? 0);
         $ilimitadoManual = !empty($this->attributes['par_ofertas_ilimitadas']) && ((string)$this->attributes['par_ofertas_ilimitadas'] === '1' || $this->attributes['par_ofertas_ilimitadas'] === true);
-        return ($this->isLinefastAtivo() || $ilimitadoManual) ? 0 : 60;
+        // ID 1003 = Metalurgica SOINOX Piracicaba (plano antigo ilimitado)
+        return ($this->isLinefastAtivo() || $ilimitadoManual || $parId === 1003) ? 0 : 60;
     }
 
     /**
