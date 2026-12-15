@@ -1,0 +1,277 @@
+{
+  "name": "Boca Santa - 2. Agente IA Atendimento WhatsApp (Gemini + Evolution)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evolution-bocasanta",
+        "options": {}
+      },
+      "id": "webhook-evo",
+      "name": "Webhook Evolution API",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst event = body.event || '';\nconst data = body.data || {};\nconst key = data.key || {};\nconst remoteJid = key.remoteJid || '';\n\nif (key.fromMe === true || !remoteJid || remoteJid.endsWith('@g.us')) {\n  return [];\n}\n\nconst msgObj = data.message || {};\nconst texto = (msgObj.conversation || msgObj.extendedTextMessage?.text || '').trim();\nif (!texto) return [];\n\nconst whatsapp = remoteJid.replace(/\\D/g, '');\nconst lower = texto.toLowerCase();\nconst recusas = ['não', 'nao', 'não tenho interesse', 'nao tenho interesse', 'pare', 'parar', 'sair', 'remover', 'cancelar'];\nconst isOptout = recusas.includes(lower) || lower.startsWith('não quero') || lower.startsWith('nao quero');\n\nreturn [{\n  json: {\n    BOCASANTA_API_URL: 'https://bocasantaofertas.com.br/api/reativacao',\n    BOCASANTA_API_KEY: 'bocasanta_n8n_2026',\n    EVOLUTION_URL: 'https://evolution.linefast.com.br',\n    EVOLUTION_INSTANCE: 'bocasanta-comercial',\n    EVOLUTION_API_KEY: 'COLE_SUA_EVOLUTION_API_KEY_AQUI',\n    GEMINI_API_KEY: 'COLE_SUA_GEMINI_API_KEY_AQUI',\n    LOWEL_WHATSAPP: '5519997696660',\n    whatsapp,\n    pushName: data.pushName || 'Cliente',\n    texto,\n    isOptout\n  }\n}];"
+      },
+      "id": "parse-msg",
+      "name": "Filtrar Mensagem Recebida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.BOCASANTA_API_URL }}/contexto-ia",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "whatsapp",
+              "value": "={{ $json.whatsapp }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $json.BOCASANTA_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-context",
+      "name": "Consultar Contexto Empresa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Filtrar Mensagem Recebida').item.json.isOptout }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-optout",
+      "name": "É Recusa (Opt-out)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [840, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Filtrar Mensagem Recebida').item.json.BOCASANTA_API_URL }}/marcar-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $('Filtrar Mensagem Recebida').item.json.BOCASANTA_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"whatsapp\": \"{{ $('Filtrar Mensagem Recebida').item.json.whatsapp }}\",\n  \"status\": \"optout\"\n}",
+        "options": {}
+      },
+      "id": "mark-optout",
+      "name": "Marcar Opt-out",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 160]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Filtrar Mensagem Recebida').item.json.EVOLUTION_URL }}/message/sendText/{{ $('Filtrar Mensagem Recebida').item.json.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Filtrar Mensagem Recebida').item.json.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Filtrar Mensagem Recebida').item.json.whatsapp }}\",\n  \"text\": \"Combinado! Já removemos seu contato desta lista para não incomodar. Desejamos muito sucesso para sua empresa!\",\n  \"delay\": 2500\n}",
+        "options": {}
+      },
+      "id": "send-bye",
+      "name": "Responder Despedida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1300, 160]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $('Filtrar Mensagem Recebida').item.json.GEMINI_API_KEY }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Você é o Consultor Comercial Virtual do Boca Santa Ofertas, Linefast e LineCash. Responda à mensagem do cliente de forma curta, simpática, consultiva e objetiva (máximo 5 linhas).\\n\\nDADOS DO CLIENTE NO BANCO:\\n- Encontrado: {{ $json.encontrado }}\\n- Empresa: {{ $json.empresa || $('Filtrar Mensagem Recebida').item.json.pushName }}\\n- Ofertas no portal: {{ $json.total_ofertas || 0 }}\\n- Visualizações acumuladas: {{ $json.visitas_fmt || 'várias' }}\\n- Oferta campeã: {{ $json.oferta_campea || 'ofertas locais' }}\\n- Link personalizado de relatório e pagamento: {{ $json.url_relatorio || 'https://bocasantaofertas.com.br/anuncie' }}\\n\\nOFERTAS DE REATIVAÇÃO (EX-CLIENTE):\\n1) Boca Santa Anual: 12x de R$ 75,00 (ou R$ 900 anual no PIX/cartão) — até 60 ofertas, Google SEO, botão WhatsApp + acesso liberado ao LineCash.\\n2) Combo Completo (Boca Santa + Loja Virtual Linefast): 12x de R$ 139,00 (ou R$ 1.668 anual) — ofertas ilimitadas no Boca Santa + Loja Virtual própria com checkout online no Linefast + LineCash.\\n3) LineCash (linecash.com.br): cashback em rede (1 LC = R$ 1,00), exclusivo para quem está ativo no Boca Santa ou Linefast.\\n\\nREGRAS:\\n- Sempre que falar de preços ou ativação, mande o link personalizado do relatório onde ele já pode pagar em até 12x ou PIX.\\n- Se o cliente pedir para falar com um humano, negociar condição especial ou tiver dúvida técnica específica, diga que o consultor Lowel Trevisan vai assumir o atendimento agora e adicione exatamente [CHAMAR_LOWEL] no final da sua resposta.\\n\\nMENSAGEM DO CLIENTE: {{ $('Filtrar Mensagem Recebida').item.json.texto }}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.7,\n    \"maxOutputTokens\": 400\n  }\n}",
+        "options": {}
+      },
+      "id": "gemini-reply",
+      "name": "Gemini - Responder Dúvida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Filtrar Mensagem Recebida').item.json;\nconst ctx = $('Consultar Contexto Empresa').item.json;\nlet reply = $input.first().json?.candidates?.[0]?.content?.parts?.[0]?.text || 'Olá! Para ver seu relatório completo e ativar seu plano em até 12x ou PIX, acesse seu link exclusivo ou fale com o consultor Lowel pelo (19) 99769-6660.';\nconst chamarLowel = reply.includes('[CHAMAR_LOWEL]');\nreply = reply.replace(/\\[CHAMAR_LOWEL\\]/g, '').trim();\nreturn [{\n  json: {\n    ...base,\n    empresa: ctx.empresa || base.pushName,\n    url_relatorio: ctx.url_relatorio || '',\n    reply,\n    chamarLowel\n  }\n}];"
+      },
+      "id": "parse-reply",
+      "name": "Tratar Resposta + Handoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1300, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.EVOLUTION_URL }}/message/sendText/{{ $json.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.whatsapp }}\",\n  \"text\": {{ JSON.stringify($json.reply) }},\n  \"delay\": 3500\n}",
+        "options": {}
+      },
+      "id": "send-reply",
+      "name": "Evolution - Enviar Resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1520, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Tratar Resposta + Handoff').item.json.BOCASANTA_API_URL }}/marcar-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $('Tratar Resposta + Handoff').item.json.BOCASANTA_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"whatsapp\": \"{{ $('Tratar Resposta + Handoff').item.json.whatsapp }}\",\n  \"status\": \"respondeu_wa\"\n}",
+        "options": {}
+      },
+      "id": "mark-replied",
+      "name": "Marcar Respondeu WA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1740, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Tratar Resposta + Handoff').item.json.chamarLowel }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-lowel",
+      "name": "Pediu Humano (Lowel)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1960, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Tratar Resposta + Handoff').item.json.EVOLUTION_URL }}/message/sendText/{{ $('Tratar Resposta + Handoff').item.json.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Tratar Resposta + Handoff').item.json.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Tratar Resposta + Handoff').item.json.LOWEL_WHATSAPP }}\",\n  \"text\": {{ JSON.stringify('🔔 Lead pediu atendimento humano!\\nEmpresa: ' + $('Tratar Resposta + Handoff').item.json.empresa + '\\nWhatsApp: https://wa.me/' + $('Tratar Resposta + Handoff').item.json.whatsapp + '\\nMensagem: ' + $('Tratar Resposta + Handoff').item.json.texto + '\\nRelatório: ' + $('Tratar Resposta + Handoff').item.json.url_relatorio) }}\n}",
+        "options": {}
+      },
+      "id": "notify-lowel",
+      "name": "Avisar Lowel no WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2200, 340]
+    }
+  ],
+  "connections": {
+    "Webhook Evolution API": {
+      "main": [[{"node": "Filtrar Mensagem Recebida", "type": "main", "index": 0}]]
+    },
+    "Filtrar Mensagem Recebida": {
+      "main": [[{"node": "Consultar Contexto Empresa", "type": "main", "index": 0}]]
+    },
+    "Consultar Contexto Empresa": {
+      "main": [[{"node": "É Recusa (Opt-out)?", "type": "main", "index": 0}]]
+    },
+    "É Recusa (Opt-out)?": {
+      "main": [
+        [{"node": "Marcar Opt-out", "type": "main", "index": 0}],
+        [{"node": "Gemini - Responder Dúvida", "type": "main", "index": 0}]
+      ]
+    },
+    "Marcar Opt-out": {
+      "main": [[{"node": "Responder Despedida", "type": "main", "index": 0}]]
+    },
+    "Gemini - Responder Dúvida": {
+      "main": [[{"node": "Tratar Resposta + Handoff", "type": "main", "index": 0}]]
+    },
+    "Tratar Resposta + Handoff": {
+      "main": [[{"node": "Evolution - Enviar Resposta", "type": "main", "index": 0}]]
+    },
+    "Evolution - Enviar Resposta": {
+      "main": [[{"node": "Marcar Respondeu WA", "type": "main", "index": 0}]]
+    },
+    "Marcar Respondeu WA": {
+      "main": [[{"node": "Pediu Humano (Lowel)?", "type": "main", "index": 0}]]
+    },
+    "Pediu Humano (Lowel)?": {
+      "main": [
+        [{"node": "Avisar Lowel no WhatsApp", "type": "main", "index": 0}],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

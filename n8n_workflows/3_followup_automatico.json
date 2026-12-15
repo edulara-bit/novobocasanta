@@ -1,0 +1,173 @@
+{
+  "name": "Boca Santa - 3. Follow-up Automático D+3 (Gemini + Evolution)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 10 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-followup",
+      "name": "Agendamento Diário (Seg-Sex 10h30)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    BOCASANTA_API_URL: 'https://bocasantaofertas.com.br/api/reativacao',\n    BOCASANTA_API_KEY: 'bocasanta_n8n_2026',\n    EVOLUTION_URL: 'https://evolution.linefast.com.br',\n    EVOLUTION_INSTANCE: 'bocasanta-comercial',\n    EVOLUTION_API_KEY: 'COLE_SUA_EVOLUTION_API_KEY_AQUI',\n    GEMINI_API_KEY: 'COLE_SUA_GEMINI_API_KEY_AQUI',\n    DIAS: 3,\n    STATUS_ALVO: 'enviado_1',\n    LIMITE: 15\n  }\n}];"
+      },
+      "id": "cfg-fu",
+      "name": "Configurações",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.BOCASANTA_API_URL }}/followup",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "dias",
+              "value": "={{ $json.DIAS }}"
+            },
+            {
+              "name": "status",
+              "value": "={{ $json.STATUS_ALVO }}"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $json.LIMITE }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $json.BOCASANTA_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-fu",
+      "name": "Buscar Elegíveis Follow-up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configurações').first().json;\nconst leads = $input.first().json.leads || [];\nif (!leads.length) return [];\nreturn leads.map(lead => ({\n  json: {\n    ...lead,\n    ...cfg,\n    waitSeconds: Math.floor(Math.random() * (180 - 90 + 1)) + 90\n  }\n}));"
+      },
+      "id": "expand-fu",
+      "name": "Expandir Leads Follow-up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [840, 300]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "loop-fu",
+      "name": "Loop Follow-up",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1060, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $json.GEMINI_API_KEY }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Escreva uma mensagem bem curta e amigável de acompanhamento (follow-up, máximo 4 linhas) no WhatsApp para a empresa '{{ $json.empresa }}'. Diga que passou para saber se conseguiram ver o relatório com as {{ $json.visitas_fmt }} visualizações e a oferta '{{ $json.oferta_campea }}', e lembre que a condição especial de ex-cliente em até 12x (com bônus do LineCash) continua liberada no link: {{ $json.url_relatorio }}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.8,\n    \"maxOutputTokens\": 250\n  }\n}",
+        "options": {}
+      },
+      "id": "gemini-fu",
+      "name": "Gemini - Gerar Follow-up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1300, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Loop Follow-up').item.json.EVOLUTION_URL }}/message/sendText/{{ $('Loop Follow-up').item.json.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Loop Follow-up').item.json.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Loop Follow-up').item.json.whatsapp }}\",\n  \"text\": {{ JSON.stringify(($json.candidates?.[0]?.content?.parts?.[0]?.text || 'Olá! Tudo bem? Passando só para saber se conseguiram ver o relatório da ' + $('Loop Follow-up').item.json.empresa + ' no Boca Santa: ' + $('Loop Follow-up').item.json.url_relatorio).trim()) }},\n  \"delay\": 3500\n}",
+        "options": {}
+      },
+      "id": "evo-fu",
+      "name": "Evolution - Enviar Follow-up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1520, 240]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Loop Follow-up').item.json.waitSeconds }}",
+        "unit": "seconds"
+      },
+      "id": "wait-fu",
+      "name": "Aguardar Delay Aleatório",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1740, 240]
+    }
+  ],
+  "connections": {
+    "Agendamento Diário (Seg-Sex 10h30)": {
+      "main": [[{"node": "Configurações", "type": "main", "index": 0}]]
+    },
+    "Configurações": {
+      "main": [[{"node": "Buscar Elegíveis Follow-up", "type": "main", "index": 0}]]
+    },
+    "Buscar Elegíveis Follow-up": {
+      "main": [[{"node": "Expandir Leads Follow-up", "type": "main", "index": 0}]]
+    },
+    "Expandir Leads Follow-up": {
+      "main": [[{"node": "Loop Follow-up", "type": "main", "index": 0}]]
+    },
+    "Loop Follow-up": {
+      "main": [
+        [],
+        [{"node": "Gemini - Gerar Follow-up", "type": "main", "index": 0}]
+      ]
+    },
+    "Gemini - Gerar Follow-up": {
+      "main": [[{"node": "Evolution - Enviar Follow-up", "type": "main", "index": 0}]]
+    },
+    "Evolution - Enviar Follow-up": {
+      "main": [[{"node": "Aguardar Delay Aleatório", "type": "main", "index": 0}]]
+    },
+    "Aguardar Delay Aleatório": {
+      "main": [[{"node": "Loop Follow-up", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "name": "Boca Santa - 4. Boas-Vindas Pós-Pagamento (Evolution)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bocasanta-pago",
+        "options": {}
+      },
+      "id": "webhook-pago",
+      "name": "Webhook Pagamento Aprovado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.body || $input.first().json;\nreturn [{\n  json: {\n    EVOLUTION_URL: 'https://evolution.linefast.com.br',\n    EVOLUTION_INSTANCE: 'bocasanta-comercial',\n    EVOLUTION_API_KEY: 'COLE_SUA_EVOLUTION_API_KEY_AQUI',\n    LOWEL_WHATSAPP: '5519997696660',\n    parceiro_id: data.parceiro_id || '',\n    plano: data.plano || 'bocasanta_anual',\n    valor_pago: data.valor_pago || 0,\n    whatsapp: (data.whatsapp || '').replace(/\\D/g, '')\n  }\n}];"
+      },
+      "id": "prep-pago",
+      "name": "Preparar Dados Boas-Vindas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.EVOLUTION_URL }}/message/sendText/{{ $json.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.whatsapp }}\",\n  \"text\": \"🎉 Pagamento confirmado! Seja bem-vindo de volta ao Novo Boca Santa Ofertas!\\n\\nSua conta já está ativa. Você pode gerenciar suas ofertas pelo Painel do Parceiro: https://bocasantaofertas.com.br/parceiro/login\\n\\nE também já está apto para ativar o LineCash (Cashback em Rede): https://linecash.com.br\\n\\nSe precisar de ajuda com fotos, anúncios ou ativação da loja Linefast, é só responder por aqui!\",\n  \"delay\": 3000\n}",
+        "options": {}
+      },
+      "id": "send-welcome",
+      "name": "Evolution - Boas-Vindas Cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Preparar Dados Boas-Vindas').item.json.EVOLUTION_URL }}/message/sendText/{{ $('Preparar Dados Boas-Vindas').item.json.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Preparar Dados Boas-Vindas').item.json.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Preparar Dados Boas-Vindas').item.json.LOWEL_WHATSAPP }}\",\n  \"text\": {{ JSON.stringify('💰 NOVA REATIVAÇÃO PAGA!\\nParceiro ID: ' + $('Preparar Dados Boas-Vindas').item.json.parceiro_id + '\\nPlano: ' + $('Preparar Dados Boas-Vindas').item.json.plano + '\\nValor: R$ ' + $('Preparar Dados Boas-Vindas').item.json.valor_pago) }}\n}",
+        "options": {}
+      },
+      "id": "notify-lowel-pago",
+      "name": "Avisar Lowel Venda Confirmada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 380]
+    }
+  ],
+  "connections": {
+    "Webhook Pagamento Aprovado": {
+      "main": [[{"node": "Preparar Dados Boas-Vindas", "type": "main", "index": 0}]]
+    },
+    "Preparar Dados Boas-Vindas": {
+      "main": [
+        [
+          {"node": "Evolution - Boas-Vindas Cliente", "type": "main", "index": 0},
+          {"node": "Avisar Lowel Venda Confirmada", "type": "main", "index": 0}
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

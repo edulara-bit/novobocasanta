@@ -1,0 +1,209 @@
+{
+  "name": "Boca Santa - 1. Disparo em Lotes (Gemini + Evolution)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 9,14 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-lote",
+      "name": "Agendamento (Seg-Sex 09h30 e 14h30)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    BOCASANTA_API_URL: 'https://bocasantaofertas.com.br/api/reativacao',\n    BOCASANTA_API_KEY: 'bocasanta_n8n_2026',\n    EVOLUTION_URL: 'https://evolution.linefast.com.br',\n    EVOLUTION_INSTANCE: 'bocasanta-comercial',\n    EVOLUTION_API_KEY: 'COLE_SUA_EVOLUTION_API_KEY_AQUI',\n    GEMINI_API_KEY: 'COLE_SUA_GEMINI_API_KEY_AQUI',\n    ONDA: 1,\n    LIMITE_LOTE: 15\n  }\n}];"
+      },
+      "id": "config-vars",
+      "name": "Configurações",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.BOCASANTA_API_URL }}/lote",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "onda",
+              "value": "={{ $json.ONDA }}"
+            },
+            {
+              "name": "limit",
+              "value": "={{ $json.LIMITE_LOTE }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $json.BOCASANTA_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-lote",
+      "name": "Buscar Lote Boca Santa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configurações').first().json;\nconst leads = $input.first().json.leads || [];\nif (!leads.length) return [];\n\nreturn leads.map((lead, idx) => ({\n  json: {\n    ...lead,\n    ...cfg,\n    waitSeconds: Math.floor(Math.random() * (180 - 90 + 1)) + 90,\n    index: idx + 1\n  }\n}));"
+      },
+      "id": "expand-leads",
+      "name": "Preparar Leads + Delay Anti-Ban",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [840, 300]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "loop-leads",
+      "name": "Loop 1 por 1",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1060, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $json.GEMINI_API_KEY }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Você é um consultor comercial do Boca Santa Ofertas (Piracicaba/SP, +10 anos no mercado). Escreva UMA única mensagem de WhatsApp curta, natural e humana (máximo 6 linhas, sem asteriscos excessivos e sem cara de robô) para reativar a empresa '{{ $json.empresa }}'. Dados reais dela no nosso banco: ela tem {{ $json.total_ofertas }} ofertas cadastradas que continuam no Google e já acumularam {{ $json.visitas_fmt }} visualizações, com destaque para '{{ $json.oferta_campea }}'. Explique que modernizamos o portal e integramos com o Linefast (loja virtual) e o LineCash (cashback exclusivo para ativos), mas contas sem plano ativo serão descontinuadas. Convide para ver o relatório personalizado com condição especial de ex-cliente (12x) neste link exato: {{ $json.url_relatorio }} — Termine dizendo de forma leve que se não fizer sentido hoje, basta responder NÃO para não receber mais avisos. Retorne APENAS o texto da mensagem.\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.85,\n    \"maxOutputTokens\": 350\n  }\n}",
+        "options": {}
+      },
+      "id": "gemini-msg",
+      "name": "Gemini - Gerar Mensagem Única",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1300, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Loop 1 por 1').item.json;\nconst res = $input.first().json;\nlet msg = res?.candidates?.[0]?.content?.parts?.[0]?.text || '';\nmsg = msg.trim();\nif (!msg) {\n  msg = `Olá, equipe da ${lead.empresa}! Tudo bem? Aqui é do Boca Santa Ofertas. Suas ${lead.total_ofertas} ofertas já geraram ${lead.visitas_fmt} visualizações e seguem no Google. Modernizamos o portal (agora com Linefast e LineCash) e preparamos um relatório exclusivo dos seus resultados + condição de ex-cliente: ${lead.url_relatorio} (Se não tiver interesse, responda NÃO).`;\n}\nreturn [{\n  json: {\n    ...lead,\n    mensagem_final: msg\n  }\n}];"
+      },
+      "id": "extract-msg",
+      "name": "Preparar Texto Final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1520, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.EVOLUTION_URL }}/message/sendText/{{ $json.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.whatsapp }}\",\n  \"text\": {{ JSON.stringify($json.mensagem_final) }},\n  \"delay\": 4000\n}",
+        "options": {}
+      },
+      "id": "evolution-send",
+      "name": "Evolution - Enviar WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1740, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Preparar Texto Final').item.json.BOCASANTA_API_URL }}/marcar-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "={{ $('Preparar Texto Final').item.json.BOCASANTA_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"token\": \"{{ $('Preparar Texto Final').item.json.token }}\",\n  \"status\": \"enviado_1\"\n}",
+        "options": {}
+      },
+      "id": "mark-sent",
+      "name": "Marcar Enviado no Boca Santa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1960, 220]
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Preparar Texto Final').item.json.waitSeconds }}",
+        "unit": "seconds"
+      },
+      "id": "wait-random",
+      "name": "Aguardar Delay Aleatório",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [2180, 220]
+    }
+  ],
+  "connections": {
+    "Agendamento (Seg-Sex 09h30 e 14h30)": {
+      "main": [[{"node": "Configurações", "type": "main", "index": 0}]]
+    },
+    "Configurações": {
+      "main": [[{"node": "Buscar Lote Boca Santa", "type": "main", "index": 0}]]
+    },
+    "Buscar Lote Boca Santa": {
+      "main": [[{"node": "Preparar Leads + Delay Anti-Ban", "type": "main", "index": 0}]]
+    },
+    "Preparar Leads + Delay Anti-Ban": {
+      "main": [[{"node": "Loop 1 por 1", "type": "main", "index": 0}]]
+    },
+    "Loop 1 por 1": {
+      "main": [
+        [],
+        [{"node": "Gemini - Gerar Mensagem Única", "type": "main", "index": 0}]
+      ]
+    },
+    "Gemini - Gerar Mensagem Única": {
+      "main": [[{"node": "Preparar Texto Final", "type": "main", "index": 0}]]
+    },
+    "Preparar Texto Final": {
+      "main": [[{"node": "Evolution - Enviar WhatsApp", "type": "main", "index": 0}]]
+    },
+    "Evolution - Enviar WhatsApp": {
+      "main": [[{"node": "Marcar Enviado no Boca Santa", "type": "main", "index": 0}]]
+    },
+    "Marcar Enviado no Boca Santa": {
+      "main": [[{"node": "Aguardar Delay Aleatório", "type": "main", "index": 0}]]
+    },
+    "Aguardar Delay Aleatório": {
+      "main": [[{"node": "Loop 1 por 1", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
