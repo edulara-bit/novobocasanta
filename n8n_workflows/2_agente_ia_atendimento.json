@@ -67,7 +67,7 @@
       "id": "if-optout",
       "name": "É Recusa (Opt-out)?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
+      "typeVersion": 1,
       "position": [840, 300]
     },
     {
@@ -205,7 +205,7 @@
       "id": "if-lowel",
       "name": "Pediu Humano (Lowel)?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
+      "typeVersion": 1,
       "position": [1960, 400]
     },
     {
