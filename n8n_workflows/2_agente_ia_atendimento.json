@@ -56,18 +56,32 @@
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{ $('Filtrar Mensagem Recebida').item.json.isOptout }}",
-              "value2": true
+              "id": "cond-optout",
+              "leftValue": "={{ $('Filtrar Mensagem Recebida').first().json.isOptout }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-optout",
       "name": "É Recusa (Opt-out)?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [840, 300]
     },
     {
@@ -194,18 +208,32 @@
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{ $('Tratar Resposta + Handoff').item.json.chamarLowel }}",
-              "value2": true
+              "id": "cond-lowel",
+              "leftValue": "={{ $('Tratar Resposta + Handoff').first().json.chamarLowel }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-lowel",
       "name": "Pediu Humano (Lowel)?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [1960, 400]
     },
     {
