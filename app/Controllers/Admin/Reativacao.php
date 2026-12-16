@@ -28,6 +28,7 @@ class Reativacao extends BaseController
 
         $onda   = (string)($this->request->getGet('onda') ?? '');
         $status = (string)($this->request->getGet('status') ?? '');
+        $busca  = trim((string)($this->request->getGet('q') ?? ''));
 
         $db = Database::connect();
         $builder = $db->table('tb_reativacao_campanha as r')
@@ -40,6 +41,13 @@ class Reativacao extends BaseController
         }
         if ($status !== '') {
             $builder->where('r.rea_status', $status);
+        }
+        if ($busca !== '') {
+            $builder->groupStart()
+                ->like('p.par_nome', $busca)
+                ->orWhere('p.par_id', (int)$busca)
+                ->orLike('r.rea_whatsapp', $busca)
+                ->groupEnd();
         }
 
         $leads = $builder->orderBy('r.rea_total_visitas', 'DESC')
@@ -55,6 +63,7 @@ class Reativacao extends BaseController
             'leads'       => $leads,
             'onda'        => $onda,
             'status'      => $status,
+            'busca'       => $busca,
             'apiKey'      => $apiKey,
         ]);
     }

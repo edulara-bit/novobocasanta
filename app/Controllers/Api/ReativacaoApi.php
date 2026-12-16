@@ -41,18 +41,25 @@ class ReativacaoApi extends BaseController
             return $this->response->setStatusCode(401)->setJSON(['error' => 'Unauthorized']);
         }
 
-        $onda  = (int)($this->request->getGet('onda') ?? 1);
-        $limit = min(100, max(1, (int)($this->request->getGet('limit') ?? 50)));
+        $onda       = (int)($this->request->getGet('onda') ?? 1);
+        $limit      = min(100, max(1, (int)($this->request->getGet('limit') ?? 50)));
+        $parceiroId = (int)($this->request->getGet('parceiro_id') ?? 0);
 
         $db = Database::connect();
-        $rows = $db->table('tb_reativacao_campanha as r')
+        $builder = $db->table('tb_reativacao_campanha as r')
             ->select('r.*, p.par_nome, p.par_apelido, p.par_email')
             ->join('tb_parceiros as p', 'p.par_id = r.rea_parceiro_id', 'inner')
-            ->where('r.rea_status', 'pendente')
             ->where('r.rea_whatsapp IS NOT NULL', null, false)
-            ->where('r.rea_whatsapp !=', '')
-            ->where('r.rea_onda', $onda)
-            ->orderBy('r.rea_total_visitas', 'DESC')
+            ->where('r.rea_whatsapp !=', '');
+
+        if ($parceiroId > 0) {
+            $builder->where('r.rea_parceiro_id', $parceiroId);
+        } else {
+            $builder->where('r.rea_status', 'pendente')
+                ->where('r.rea_onda', $onda);
+        }
+
+        $rows = $builder->orderBy('r.rea_total_visitas', 'DESC')
             ->limit($limit)
             ->get()
             ->getResultArray();

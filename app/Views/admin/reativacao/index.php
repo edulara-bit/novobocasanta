@@ -96,6 +96,7 @@
     <div class="card-header">
         <form method="get" class="form-inline">
             <label class="mr-2 small font-weight-bold">Filtrar:</label>
+            <input type="text" name="q" class="form-control form-control-sm mr-2" placeholder="Nome, ID ou WhatsApp..." value="<?= esc($busca ?? '') ?>">
             <select name="onda" class="form-control form-control-sm mr-2">
                 <option value="">Todas as Ondas</option>
                 <option value="1" <?= $onda === '1' ? 'selected' : '' ?>>Onda 1 (Ouro)</option>
@@ -146,7 +147,7 @@
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <strong><?= esc($l['par_nome']) ?></strong><br>
+                                <strong><?= esc($l['par_nome']) ?></strong> <span class="badge badge-light border">ID: <?= (int)$l['rea_parceiro_id'] ?></span><br>
                                 <small class="text-muted"><?= esc($l['cid_nome'] ?? '') ?></small>
                             </td>
                             <td>
