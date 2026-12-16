@@ -86,7 +86,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $json.GEMINI_API_KEY }}",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={{ $json.GEMINI_API_KEY }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Você é um consultor comercial do Boca Santa Ofertas (Piracicaba/SP, +10 anos no mercado). Escreva UMA única mensagem de WhatsApp curta, natural e humana (máximo 6 linhas, sem asteriscos excessivos e sem cara de robô) para reativar a empresa '{{ $json.empresa }}'. Dados reais dela no nosso banco: ela tem {{ $json.total_ofertas }} ofertas cadastradas que continuam no Google e já acumularam {{ $json.visitas_fmt }} visualizações, com destaque para '{{ $json.oferta_campea }}'. Explique que modernizamos o portal e integramos com o Linefast (loja virtual) e o LineCash (cashback exclusivo para ativos), mas contas sem plano ativo serão descontinuadas. Convide para ver o relatório personalizado com condição especial de ex-cliente (12x) neste link exato: {{ $json.url_relatorio }} — Termine dizendo de forma leve que se não fizer sentido hoje, basta responder NÃO para não receber mais avisos. Retorne APENAS o texto da mensagem.\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.85,\n    \"maxOutputTokens\": 350\n  }\n}",

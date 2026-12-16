@@ -90,7 +90,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={{ $json.GEMINI_API_KEY }}",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={{ $json.GEMINI_API_KEY }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Escreva uma mensagem bem curta e amigável de acompanhamento (follow-up, máximo 4 linhas) no WhatsApp para a empresa '{{ $json.empresa }}'. Diga que passou para saber se conseguiram ver o relatório com as {{ $json.visitas_fmt }} visualizações e a oferta '{{ $json.oferta_campea }}', e lembre que a condição especial de ex-cliente em até 12x (com bônus do LineCash) continua liberada no link: {{ $json.url_relatorio }}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"temperature\": 0.8,\n    \"maxOutputTokens\": 250\n  }\n}",
