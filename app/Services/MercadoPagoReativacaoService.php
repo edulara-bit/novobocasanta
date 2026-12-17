@@ -27,10 +27,10 @@ class MercadoPagoReativacaoService
             'ativa_linefast'=> false,
         ],
         'combo_linefast' => [
-            'titulo'        => 'Combo Completo: Boca Santa + Loja Virtual Linefast + LineCash',
+            'titulo'        => 'Combo Completo: Boca Santa Ilimitado + Loja Virtual Linefast + LineCash',
             'descricao'     => 'Ofertas ilimitadas no Boca Santa, Loja Virtual própria no Linefast, sincronização automática e LineCash.',
-            'valor_total'   => 1668.00,
-            'parcela_12x'   => 139.00,
+            'valor_total'   => 2400.00,
+            'parcela_12x'   => 200.00,
             'max_parcelas'  => 12,
             'ativa_linefast'=> true,
         ],

@@ -244,13 +244,13 @@
                     <div class="card plan-card border-2 border-danger shadow p-4 p-md-5 bg-dark text-white h-100 d-flex flex-column position-relative">
                         <span class="position-absolute top-0 end-0 m-3 badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill">RECOMENDADO</span>
                         <span class="badge bg-danger align-self-start fw-bold px-3 py-1 rounded-pill mb-2">OPÇÃO 2 &bull; ECOSSISTEMA COMPLETO</span>
-                        <h4 class="fw-bold mb-1">Boca Santa + Loja Linefast + LineCash</h4>
+                        <h4 class="fw-bold mb-1">Boca Santa Ilimitado + Loja Linefast + LineCash</h4>
                         <p class="text-light opacity-75 small mb-3">Vitrine no Boca Santa com ofertas ilimitadas + sua própria Loja Virtual vendendo online.</p>
 
                         <div class="mb-3">
-                            <span class="text-light opacity-50 text-decoration-line-through small">De R$ 179,00/mês</span>
-                            <div class="display-6 fw-bolder text-warning">12x de R$ 139,00</div>
-                            <small class="text-info fw-semibold">ou R$ 1.668,00 anual (Cartão ou PIX)</small>
+                            <span class="text-warning small fw-semibold d-block">Condição Especial de Lançamento</span>
+                            <div class="display-6 fw-bolder text-warning">12x de R$ 200,00</div>
+                            <small class="text-info fw-semibold">ou R$ 2.400,00 anual (Cartão ou PIX)</small>
                         </div>
 
                         <ul class="list-unstyled small text-light d-flex flex-column gap-2 mb-4 flex-grow-1">

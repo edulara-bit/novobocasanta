@@ -105,7 +105,7 @@
             </select>
             <select name="status" class="form-control form-control-sm mr-2">
                 <option value="">Todos os Status</option>
-                <?php foreach (['pendente', 'enviado_1', 'abriu_pagina', 'respondeu_wa', 'iniciou_checkout', 'convertido', 'optout'] as $st): ?>
+                <?php foreach (['pendente', 'enviado_1', 'followup_1', 'abriu_pagina', 'respondeu_wa', 'iniciou_checkout', 'convertido', 'optout'] as $st): ?>
                     <option value="<?= $st ?>" <?= $status === $st ? 'selected' : '' ?>><?= ucfirst(str_replace('_', ' ', $st)) ?></option>
                 <?php endforeach; ?>
             </select>

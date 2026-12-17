@@ -104,9 +104,16 @@ class ReativacaoApi extends BaseController
         $whatsapp = trim((string)($payload['whatsapp'] ?? ''));
         $status   = trim((string)($payload['status'] ?? ''));
 
-        $permitidos = ['pendente', 'enviado_1', 'abriu_pagina', 'respondeu_wa', 'iniciou_checkout', 'convertido', 'optout'];
+        $permitidos = ['pendente', 'enviado_1', 'followup_1', 'abriu_pagina', 'respondeu_wa', 'iniciou_checkout', 'convertido', 'optout'];
         if (!in_array($status, $permitidos, true)) {
             return $this->response->setStatusCode(400)->setJSON(['error' => 'Status inválido']);
+        }
+
+        if ($status === 'followup_1') {
+            try {
+                $db = Database::connect();
+                $db->query("ALTER TABLE `tb_reativacao_campanha` MODIFY COLUMN `rea_status` ENUM('pendente','enviado_1','followup_1','abriu_pagina','respondeu_wa','iniciou_checkout','convertido','optout') DEFAULT 'pendente'");
+            } catch (\Throwable $e) {}
         }
 
         $campanha = $token ? $this->campanhaModel->findByToken($token) : $this->campanhaModel->findByWhatsapp($whatsapp);

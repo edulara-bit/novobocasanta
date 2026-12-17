@@ -249,7 +249,7 @@ CREATE TABLE IF NOT EXISTS `tb_reativacao_campanha` (
   `rea_oferta_campea_id` INT(11) DEFAULT NULL,
   `rea_oferta_campea_titulo` VARCHAR(255) DEFAULT NULL,
   `rea_oferta_campea_visitas` INT(11) DEFAULT 0,
-  `rea_status` ENUM('pendente','enviado_1','abriu_pagina','respondeu_wa','iniciou_checkout','convertido','optout') DEFAULT 'pendente',
+  `rea_status` ENUM('pendente','enviado_1','followup_1','abriu_pagina','respondeu_wa','iniciou_checkout','convertido','optout') DEFAULT 'pendente',
   `rea_plano_escolhido` VARCHAR(60) DEFAULT NULL,
   `rea_valor_pago` DECIMAL(10,2) DEFAULT NULL,
   `rea_mp_preference_id` VARCHAR(120) DEFAULT NULL,
@@ -270,6 +270,10 @@ CREATE TABLE IF NOT EXISTS `tb_reativacao_campanha` (
 -- 9. EXCEÇÃO DE OFERTAS ILIMITADAS PARA PLANOS ANTIGOS (EX: SOINOX)
 ALTER TABLE `tb_parceiros` ADD `par_ofertas_ilimitadas` TINYINT(1) NOT NULL DEFAULT 0;
 UPDATE `tb_parceiros` SET `par_ofertas_ilimitadas` = 1 WHERE LOWER(`par_nome`) LIKE '%soinox%' OR LOWER(`par_apelido`) LIKE '%soinox%';
+
+-- 10. STATUS FOLLOWUP_1 NA CAMPANHA DE REATIVAÇÃO
+ALTER TABLE `tb_reativacao_campanha` MODIFY COLUMN `rea_status` ENUM('pendente','enviado_1','followup_1','abriu_pagina','respondeu_wa','iniciou_checkout','convertido','optout') DEFAULT 'pendente';
+
 
 
 
