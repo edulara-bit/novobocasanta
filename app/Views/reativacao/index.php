@@ -205,7 +205,7 @@
             <div class="text-center mb-4">
                 <span class="badge bg-danger text-white fw-bold px-3 py-2 rounded-pill mb-2">CONDIÇÃO EXCLUSIVA EX-CLIENTE</span>
                 <h2 class="fw-bolder">Escolha Seu Plano e Ative em Segundos</h2>
-                <p class="text-muted">Pague com segurança pelo <strong>Mercado Pago</strong> em até <strong>12x no cartão</strong> ou à vista no <strong>PIX</strong>.</p>
+                <p class="text-muted">Assine no <strong>Cartão de Crédito em 12 meses sem juros</strong> (cobrança mensal automática pelo Mercado Pago) ou pague à vista no <strong>PIX</strong>.</p>
             </div>
 
             <div class="row g-4 justify-content-center">
@@ -218,8 +218,8 @@
 
                         <div class="mb-3">
                             <span class="text-muted text-decoration-line-through small">De R$ 99,00/mês</span>
-                            <div class="display-6 fw-bolder text-dark">12x de R$ 75,00</div>
-                            <small class="text-success fw-semibold">ou R$ 900,00 anual (Cartão ou PIX)</small>
+                            <div class="display-6 fw-bolder text-dark">R$ 75,00<small class="fs-6 text-muted">/mês</small></div>
+                            <small class="text-success fw-semibold">Assinatura 12 meses sem juros (ou R$ 900,00 à vista no PIX)</small>
                         </div>
 
                         <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-4 flex-grow-1">
@@ -229,13 +229,24 @@
                             <li><i class="fa-solid fa-check text-success me-2"></i> <strong>Acesso habilitado ao LineCash</strong></li>
                         </ul>
 
-                        <form action="<?= base_url('reativar/' . esc($campanha['rea_token']) . '/checkout') ?>" method="post">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="plano" value="bocasanta_anual">
-                            <button type="submit" class="btn btn-outline-danger btn-lg rounded-pill fw-bold w-100 py-3">
-                                <i class="fa-solid fa-credit-card me-2"></i> Reativar Boca Santa Agora
-                            </button>
-                        </form>
+                        <div class="d-grid gap-2">
+                            <form action="<?= base_url('reativar/' . esc($campanha['rea_token']) . '/checkout') ?>" method="post">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="plano" value="bocasanta_anual">
+                                <input type="hidden" name="modalidade" value="assinatura">
+                                <button type="submit" class="btn btn-danger btn-lg rounded-pill fw-bold w-100 py-3">
+                                    <i class="fa-solid fa-credit-card me-2"></i> Assinar Cartão (R$ 75/mês)
+                                </button>
+                            </form>
+                            <form action="<?= base_url('reativar/' . esc($campanha['rea_token']) . '/checkout') ?>" method="post">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="plano" value="bocasanta_anual">
+                                <input type="hidden" name="modalidade" value="pix">
+                                <button type="submit" class="btn btn-outline-success rounded-pill fw-bold w-100 py-2">
+                                    <i class="fa-brands fa-pix me-1"></i> Pagar R$ 900,00 à Vista no PIX
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
 
@@ -249,8 +260,8 @@
 
                         <div class="mb-3">
                             <span class="text-warning small fw-semibold d-block">Condição Especial de Lançamento</span>
-                            <div class="display-6 fw-bolder text-warning">12x de R$ 200,00</div>
-                            <small class="text-info fw-semibold">ou R$ 2.400,00 anual (Cartão ou PIX)</small>
+                            <div class="display-6 fw-bolder text-warning">R$ 200,00<small class="fs-6 text-light opacity-75">/mês</small></div>
+                            <small class="text-info fw-semibold">Assinatura 12 meses sem juros (ou R$ 2.400,00 à vista no PIX)</small>
                         </div>
 
                         <ul class="list-unstyled small text-light d-flex flex-column gap-2 mb-4 flex-grow-1">
@@ -260,13 +271,24 @@
                             <li><i class="fa-solid fa-check text-warning me-2"></i> <strong>Acesso completo ao LineCash (Cashback)</strong></li>
                         </ul>
 
-                        <form action="<?= base_url('reativar/' . esc($campanha['rea_token']) . '/checkout') ?>" method="post">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="plano" value="combo_linefast">
-                            <button type="submit" class="btn btn-warning btn-lg rounded-pill fw-bold w-100 py-3 text-dark shadow">
-                                <i class="fa-solid fa-bolt me-2"></i> Quero Boca Santa + Linefast
-                            </button>
-                        </form>
+                        <div class="d-grid gap-2">
+                            <form action="<?= base_url('reativar/' . esc($campanha['rea_token']) . '/checkout') ?>" method="post">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="plano" value="combo_linefast">
+                                <input type="hidden" name="modalidade" value="assinatura">
+                                <button type="submit" class="btn btn-warning btn-lg rounded-pill fw-bold w-100 py-3 text-dark shadow">
+                                    <i class="fa-solid fa-bolt me-2"></i> Assinar Cartão (R$ 200/mês)
+                                </button>
+                            </form>
+                            <form action="<?= base_url('reativar/' . esc($campanha['rea_token']) . '/checkout') ?>" method="post">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="plano" value="combo_linefast">
+                                <input type="hidden" name="modalidade" value="pix">
+                                <button type="submit" class="btn btn-outline-info rounded-pill fw-bold w-100 py-2">
+                                    <i class="fa-brands fa-pix me-1"></i> Pagar R$ 2.400,00 à Vista no PIX
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

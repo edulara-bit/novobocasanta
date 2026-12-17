@@ -63,7 +63,17 @@ class Reativacao extends BaseController
             $ofertaCampea = $ofertas[0];
         }
 
-        $mpStatus = (string)($this->request->getGet('mp_status') ?? '');
+        $mpStatus      = (string)($this->request->getGet('mp_status') ?? '');
+        $preapprovalId = (string)($this->request->getGet('preapproval_id') ?? '');
+
+        // Se o cliente acabou de voltar do Mercado Pago após autorizar a assinatura, valida imediatamente
+        if (!empty($preapprovalId) && $campanha['rea_status'] !== 'convertido') {
+            $this->mpService->processarWebhook([
+                'type' => 'subscription_preapproval',
+                'id'   => $preapprovalId,
+            ]);
+            $campanha = $this->campanhaModel->findByToken($token) ?: $campanha;
+        }
 
         return view('reativacao/index', [
             'title'        => 'Relatório de Resultados - ' . $parceiro->getNome() . ' | Boca Santa Ofertas',
@@ -91,8 +101,12 @@ class Reativacao extends BaseController
             return redirect()->back()->with('error', 'Empresa não encontrada.');
         }
 
-        $planoKey = (string)$this->request->getPost('plano');
-        $res = $this->mpService->criarCheckout($campanha, $parceiro, $planoKey);
+        $planoKey   = (string)$this->request->getPost('plano');
+        $modalidade = (string)($this->request->getPost('modalidade') ?: 'assinatura');
+
+        $res = $modalidade === 'pix'
+            ? $this->mpService->criarCheckoutPix($campanha, $parceiro, $planoKey)
+            : $this->mpService->criarAssinatura($campanha, $parceiro, $planoKey);
 
         if (!empty($res['success']) && !empty($res['checkout_url'])) {
             return redirect()->to($res['checkout_url']);
