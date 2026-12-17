@@ -114,8 +114,12 @@ class MercadoPagoReativacaoService
 
         $backUrl = base_url("reativar/{$token}?mp_status=approved");
 
+        $reasonLabel = $planoKey === 'combo_linefast'
+            ? 'Boca Santa + Linefast + LineCash'
+            : 'Boca Santa Anual + LineCash';
+
         $payload = [
-            'reason'             => mb_substr($plano['titulo'] . ' - ' . $parceiro->getNome(), 0, 250),
+            'reason'             => mb_substr($reasonLabel . ' - ' . $parceiro->getNome(), 0, 60),
             'external_reference' => "reativacao|{$parId}|{$planoKey}|{$token}",
             'payer_email'        => $payerEmail,
             'auto_recurring'     => [
